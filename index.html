@@ -140,6 +140,7 @@
 
   .sos{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--red);color:#fff;min-height:66px;border-radius:6px 6px 22px 6px;font-size:1.4rem;font-weight:900;text-decoration:none;letter-spacing:.02em;margin-bottom:6px}
   .sos:active{filter:brightness(.92)}
+  .sos2{background:var(--navy,#00416e);font-size:1.1rem;min-height:56px}
   .sosnote{font-size:.84rem;color:var(--dim);margin:0 0 14px;text-align:center}
   .aid{border-radius:6px 6px 22px 6px;border:1px solid var(--line);background:var(--surface);margin-bottom:12px;overflow:hidden}
   .aid .top{padding:12px 14px;font-weight:800;color:#00416e}
@@ -194,10 +195,11 @@
     <section class="view active" id="view-status">
       <div class="card" id="heavyCard">
         <div class="toggle-row" style="margin-top:0">
-          <div><div class="label" style="font-size:.98rem;color:var(--hivis);font-weight:800;letter-spacing:.04em">Zwaar werk</div><div class="muted" style="margin-top:3px">Werken in putten, sleuven, tenten en nabij hete delen. Sjouwen, scheppen, klimmen en het dragen van zware PBM.</div></div>
-          <label class="switch"><input type="checkbox" id="heavySwitch" checked><span class="slider"></span></label>
+          <div><div class="label" style="font-size:.98rem;color:var(--hivis);font-weight:800;letter-spacing:.04em">Zwaar werk</div><div class="muted" style="margin-top:3px">Bijvoorbeeld werken in putten, sleuven, tenten en bij hete delen, sjouwen, scheppen, klimmen en werken met zware PBM. De opsomming is niet volledig; bij twijfel geldt het als zwaar werk.</div></div>
+          <label class="switch"><input type="checkbox" id="heavySwitch"><span class="slider"></span></label>
         </div>
-        <div class="muted" id="heavyHint" style="margin-top:8px">Staat aan: de app rekent met zwaar werk. De hittefasen tellen zwaarder en slaan eerder om naar geel, oranje en rood.</div>
+        <div class="muted" id="heavyHint" style="margin-top:8px">Staat uit: de app rekent met licht tot matig werk. Zet de schakelaar aan bij zwaar werk.</div>
+        <div id="heavyAsk" style="display:none;margin-top:10px"><div class="label" style="font-weight:800">Vandaag zwaar werk?</div><div style="display:flex;gap:8px"><button class="btn btn-primary" id="heavyYes">Ja</button><button class="btn btn-ghost" id="heavyNo">Nee</button></div></div>
       </div>
       <div class="card" id="wxCard">
         <div class="wx-status" id="wxStatus"><span class="pulse"></span>Weer laden…</div>
@@ -348,6 +350,8 @@
     <section class="view" id="view-ehbo">
       <a class="sos" href="tel:112">⚠ Bel 112</a>
       <p class="sosnote">Geef meteen het adres of de locatie van de werkplek door.</p>
+      <a class="sos sos2" href="tel:+31655780040">☎ Hanab-noodnummer 06 55 78 00 40</a>
+      <p class="sosnote">Bel daarna het Hanab-noodnummer: bij ongeval met letsel, brand of explosie, milieu-incident, bezoek van een inspectiedienst, ongewenste vrije gasuitstroom of gevaar van elektrocutie.</p>
 
       <div id="ehboKou">
         <div class="subhead">Kou</div>
@@ -464,9 +468,9 @@
     <h3>Drempels hitte</h3>
     <p>Schaduwtemperatuur: Groen 25 tot 27 °C, Geel 28 tot 31 °C, Oranje 32 tot 35 °C, Rood boven 35 °C. Hittekracht: 5 tot 6, 7, 8 en 9 tot 10.</p>
     <h3>Zwaar werk</h3>
-    <p>De schakelaar Zwaar werk staat standaard aan. De app telt dan 3 °C op bij de temperatuur en rekent de hittekracht een fase hoger. Zet de schakelaar alleen uit bij licht tot matig werk buiten putten, sleuven en tenten. Bij kou heeft de schakelaar geen functie.</p>
+    <p>De schakelaar Zwaar werk verschijnt alleen bij warm weer, vanaf 22 °C nu of als verwachte maximumtemperatuur vandaag. De app vraagt dan of er die dag zwaar werk is en bewaart de keuze voor die dag. Bij zwaar werk telt de app 3 °C op bij de temperatuur en rekent de hittekracht een fase hoger. Zwaar werk is werk dat veel lichamelijke inspanning vraagt of op een warme plek gebeurt; bij twijfel geldt het als zwaar werk. Bij kou heeft de schakelaar geen functie.</p>
     <h3>Drempels kou</h3>
-    <p>Gevoelstemperatuur: Groen 5 tot 0 °C, Geel onder 0 tot en met -5 °C, Oranje -6 tot en met -14 °C, Rood -15 °C of lager. </p>
+    <p>Gevoelstemperatuur: Groen 0 tot 5 °C, Geel -5 tot 0 °C, Oranje -6 tot en met -14 °C, Rood -15 °C of lager. </p>
     <h3>KNMI-waarschuwingen</h3>
     <p>Een KNMI-code voor de gekozen locatie telt mee. Code oranje voor gladheid, sneeuw of kou geeft minimaal fase Oranje, code rood fase Rood. Bij hitte geeft code geel minimaal fase Geel en code oranje fase Oranje. Andere waarschuwingen, zoals wind, mist en onweer, toont de app als melding. Lukt het ophalen niet, dan vraagt de app om de code zelf te kiezen.</p>
     <h3>Weerbron</h3>
@@ -490,40 +494,40 @@
       measures:["Drink regelmatig water","Gebruik zonnebrand en bedek je hoofd","Zoek schaduw tijdens de pauze"] },
     { tag:"Hitte · fase Groen", name:"Alert", dark:false, color:"var(--green)", accent:"#64b42d",
       msg:"Wees alert. Drink extra en bescherm je tegen de zon.",
-      work:"Normaal, met extra drinkmomenten", drink:"Drink elke 20 min",
-      measures:["Bespreek hitte in de Dagstart en de LMRA","Extra drinkmomenten; water op de werkplek","Bedekkende kleding, pet of nekflap, zonnebrand","Pauzeer in de schaduw"] },
+      work:"Normaal, met extra drinkmomenten", drink:"Drink elke 15 tot 20 min",
+      measures:["Bespreek hitte in de Dagstart en de LMRA", "Koel drinkwater op elke werkplek en extra drinkmomenten", "Bedekkende kleding, pet of nekflap en zonnebrandcrème", "Pauze in de schaduw"] },
     { tag:"Hitte · fase Geel", name:"Verhoogd", dark:true, color:"var(--yellow)", accent:"#f5be00",
-      msg:"Tropenrooster aan. Zwaar werk naar de ochtend, extra pauzes.",
-      work:"45 min werk / 15 min rust", drink:"Drink elke 20 min",
-      measures:["Plan zwaar werk in de ochtend","Extra pauzes in de schaduw of koelte","Let op symptomen; ontzie kwetsbare collega’s","Regel schaduw of koeling op de werkplek"] },
+      msg:"Tropenrooster starten of voorbereiden. Zwaar werk naar de ochtend.",
+      work:"45 min werk / 15 min rust", drink:"Drink elke 15 tot 20 min",
+      measures:["Tropenrooster starten of voorbereiden: zwaar werk naar de ochtend", "Schaduw of koeling regelen: tent, scherm of gekoelde keet", "Let op klachten en ontzie kwetsbare medewerkers"] },
     { tag:"Hitte · fase Oranje", name:"Hoog", dark:true, color:"var(--orange)", accent:"#f08c1e",
-      msg:"Tropenrooster verplicht. Zwaar werk stil in het heetst van de dag.",
-      work:"30 min werk / 30 min rust", drink:"Drink elke 15 min",
-      measures:["Geen zwaar werk tussen 12.00 en 16.00 uur","Alleen lichte of onmisbare taken in de middag","Werk in tweetallen en let op elkaar","Koelvesten of koeling; mijd cabines zonder airco"] },
+      msg:"Tropenrooster toepassen. Zwaar werk vermijden zolang fase Oranje of Rood geldt.",
+      work:"30 min werk / 30 min rust", drink:"Drink elke 15 tot 20 min",
+      measures:["Tropenrooster toepassen, in overleg met de projectleider/manager", "Zwaar werk vermijden zolang de app per uur fase Oranje of Rood toont; zonder app tussen 12.00 en 16.00 uur", "Werken in tweetallen", "Vroeg starten en vroeg stoppen", "Cabines zonder airco zo veel mogelijk mijden"] },
     { tag:"Hitte · fase Rood", name:"Extreem", dark:false, color:"var(--red)", accent:"#e63223",
-      msg:"Zwaar buitenwerk stilleggen. Alleen onmisbaar werk, per locatie beoordeeld.",
-      work:"Zwaar werk gestaakt", drink:"Drink elke 10 tot 15 min",
-      measures:["Leg zwaar fysiek buitenwerk stil","Alleen onmisbaar werk dat veilig kan, in korte blokken","Beoordeel per locatie met uitvoerder en HSE; leg het besluit vast","Verschuif werk naar koelere dagen of uren"] }
+      msg:"Stoppen met zwaar werk heeft de voorkeur. Werk dat door moet, na beoordeling per locatie.",
+      work:"Stoppen met zwaar werk heeft de voorkeur; anders 15 min werk / 45 min rust", drink:"Drink elke 15 tot 20 min",
+      measures:["Stop zwaar buitenwerk waar het kan", "Werk dat door moet, gaat door na beoordeling per locatie door uitvoerder en HSE", "Leg het besluit vast in het dagrapport", "Verschuif werk naar een koelere dag of een koeler dagdeel"] }
   ];
 
   var COLD = [
     null,
     { tag:"Kou · fase Groen", name:"Alert", dark:false, color:"var(--green)", accent:"#64b42d",
       msg:"Wees alert. Kleed je in lagen en let op gladheid.",
-      work:"Normaal, warme schaftruimte", drink:"Warme drank in de pauze",
-      measures:["Bespreek kou in de Dagstart en de LMRA","Winterkleding in lagen; droge reservekleding, handschoenen en sokken mee","Pauzeer in een verwarmde keet of bus, met warme dranken","Controleer looproutes en ladders op gladheid"] },
+      work:"Normaal tempo, pauze in een verwarmde ruimte", drink:"Warme drank in de pauze",
+      measures:["Bespreek kou in de Dagstart en de LMRA", "Winterkleding in lagen; droge reservekleding, handschoenen en sokken mee", "Verwarmde keet of bus met warme dranken", "Controleer looproutes en ladders op gladheid"] },
     { tag:"Kou · fase Geel", name:"Verhoogd", dark:true, color:"var(--yellow)", accent:"#f5be00",
-      msg:"Scherm de werkplek af en neem extra opwarmpauzes.",
-      work:"Extra opwarmpauzes", drink:"Warme drank, ook tussendoor",
-      measures:["Scherm de werkplek af tegen wind en neerslag","Extra opwarmpauzes in een verwarmde ruimte, met warme dranken","Wissel koud werk af met werk op een warme plek; beperk stilstaand werk","Strooien en sneeuwvrij maken","Werk in tweetallen op afgelegen plekken"] },
+      msg:"Scherm de werkplek af en warm regelmatig op.",
+      work:"45 min werk / 15 min opwarmen", drink:"Warme drank, ook tussendoor",
+      measures:["Scherm de werkplek af tegen wind en neerslag: scherm of tent", "Opwarmpauzes in een verwarmde ruimte, met warme dranken", "Wissel koud werk af met werk op een warme plek; beperk stilstaand werk", "Strooien en sneeuwvrij maken", "Werk in tweetallen op afgelegen plekken"] },
     { tag:"Kou · fase Oranje", name:"Hoog", dark:true, color:"var(--orange)", accent:"#f08c1e",
-      msg:"Alleen noodzakelijk buitenwerk, in korte blokken met opwarmen ertussen.",
-      work:"Korte blokken, opwarmen ertussen", drink:"Opwarmen in keet of bus",
-      measures:["Alleen noodzakelijk buitenwerk","Korte werkblokken met opwarmen ertussen; warme dranken ook tussen de schafttijden","Verkort de werktijd buiten waar dat kan","Uitvoerder en HSE beoordelen per locatie wat doorgaat en leggen dat vast","Geen werk op hoogte of op gladde randen zonder aanvullende maatregelen"] },
+      msg:"Beperk buitenwerk tot wat nodig is, met opwarmen tussen de werkblokken.",
+      work:"30 min werk / 15 min opwarmen", drink:"Opwarmen in keet of bus",
+      measures:["Beperk buitenwerk tot wat nodig is", "Warme dranken ook tussen de schafttijden", "Verkort de werktijd buiten waar dat kan", "Uitvoerder en HSE beoordelen per locatie wat doorgaat en leggen dat vast", "Geen werk op hoogte of op gladde randen zonder aanvullende maatregelen"] },
     { tag:"Kou · fase Rood", name:"Extreem", dark:false, color:"var(--red)", accent:"#e63223",
-      msg:"Buitenwerk stilleggen. Alleen onmisbaar werk, met strikte beheersing.",
-      work:"Buitenwerk gestaakt", drink:"Blijf warm en droog",
-      measures:["Leg het buitenwerk stil","Alleen onmisbaar werk, zoals storingen en het veilig achterlaten van de werkplek","Leg het besluit vast","Beperk reizen volgens het advies van het KNMI"] }
+      msg:"Stoppen met buitenwerk heeft de voorkeur. Storingen en het veilig achterlaten van de werkplek gaan door.",
+      work:"Stoppen met buitenwerk heeft de voorkeur", drink:"Blijf warm en droog",
+      measures:["Stop buitenwerk waar het kan", "Storingen en het veilig achterlaten van de werkplek gaan door", "Leg het besluit vast in het dagrapport", "Beperk reizen volgens het advies van het KNMI"] }
   ];
 
   var NEUTRAL_COOL = { tag:"Onder de drempel", name:"Geen verhoogd risico", dark:false, color:"var(--ok)", accent:"#6f8ea6",
@@ -534,15 +538,15 @@
     "Rustige dag verwacht. Normale aandacht voor drinken en zon.",
     "Wees alert: extra drinken en zonbescherming.",
     "Tropenrooster waarschijnlijk nodig. Plan zwaar werk in de ochtend.",
-    "Warme dag. Vermijd zwaar werk in de middag; start vroeg.",
-    "Extreme hitte verwacht. Verschuif zwaar werk of begin heel vroeg."
+    "Warme dag. Tropenrooster toepassen; zwaar werk vermijden in de uren met fase Oranje.",
+    "Extreme hitte verwacht. Stoppen met zwaar werk heeft de voorkeur; verschuif werk of begin heel vroeg."
   ];
   var ADVICE_COLD = [
     "",
     "Koude dag. Kleding in lagen en letten op gladheid.",
     "Vorst op gevoel. Regel windschermen en een verwarmde schaftruimte.",
-    "Strenge kou. Plan alleen noodzakelijk buitenwerk en stem af met HSE.",
-    "Extreme kou verwacht. Buitenwerk verschuiven."
+    "Strenge kou. Beperk buitenwerk tot wat nodig is en stem af met HSE.",
+    "Extreme kou verwacht. Stoppen met buitenwerk heeft de voorkeur; verschuif werk waar het kan."
   ];
 
   function heatFromTemp(t){
@@ -571,6 +575,7 @@
   // gecombineerd: geeft {mode, idx, p}
   // Zwaar werk verhoogt de hittebelasting: dezelfde temperatuur telt 3 graden zwaarder, de hittekracht een fase hoger
   var HEAVY_OFFSET = 3;
+  var HEAVY_SHOW_FROM = 22; // vanaf deze temperatuur verschijnt de schakelaar Zwaar werk
   function heatT(t){ return heatFromTemp(state.heavy ? t + HEAVY_OFFSET : t); }
   function heavyHK(idx){ return state.heavy ? Math.min(4, idx + 1) : idx; }
   function assess(temp, feel){
@@ -656,7 +661,7 @@
     renderWarn(); renderStatus();
   }
 
-  var state = { t:30, hk:7, useHK:false, w:26, zwaar:false, heavy:true, live:null, manual:false, mmode:"hitte", place:null, warns:[], warnAuto:null, warnSource:"" };
+  var state = { t:30, hk:7, useHK:false, w:26, zwaar:false, heavy:false, live:null, manual:false, mmode:"hitte", place:null, warns:[], warnAuto:null, warnSource:"" };
   function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
 
   function rememberPlace(p){ try{ if(p) localStorage.setItem("hh_place",JSON.stringify(p)); else localStorage.removeItem("hh_place"); }catch(e){} }
@@ -736,6 +741,10 @@
     var ref = (state.live && !state.manual) ? Math.max(state.live.temp, state.live.feel) : (state.manual ? state.t : WARM_FROM);
     var cool = a.idx === 0 && (a.mode === "kou" || ref < WARM_FROM);
     if(cool) p = NEUTRAL_COOL;
+    // schakelaar Zwaar werk alleen tonen bij warm weer: vanaf 22 °C nu of als verwachte maximumtemperatuur vandaag
+    var fcMax = (state.fc && state.fc.daily && state.fc.daily.temperature_2m_max) ? state.fc.daily.temperature_2m_max[0] : null;
+    var warmDag = Math.max(ref, fcMax == null ? -99 : fcMax) >= HEAVY_SHOW_FROM;
+    $("heavyCard").style.display = (a.mode !== "kou" && window._season !== "kou" && warmDag) ? "" : "none";
     var banner = $("phaseBanner");
     banner.style.background = p.color;
     banner.className = "phase" + (p.dark ? " dark" : "");
@@ -953,7 +962,7 @@
       +"&hourly=temperature_2m,apparent_temperature&daily=apparent_temperature_max,apparent_temperature_min,temperature_2m_max,temperature_2m_min,weather_code"
       +"&forecast_days=2&timezone=auto";
     fetch(u,{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
-      state.fc = j; renderForecast(j);
+      state.fc = j; renderForecast(j); renderStatus();
     }).catch(function(){
       $("todaySum").textContent="Verwachting kon hier niet worden opgehaald (werkt buiten de preview, op een gehoste versie).";
       $("todayStrip").innerHTML=""; $("tmrStrip").innerHTML="";
@@ -1077,11 +1086,11 @@
   // ---- WBGT ----
   function wbgtRegime(w, zwaar){
     var base = zwaar ? 26 : 28;
-    if(w < base)   return { txt:"Normaal werktempo · drink elke 20 min", lvl:0 };
-    if(w < base+1) return { txt:"45 min werk / 15 min rust · drink elke 20 min", lvl:1 };
-    if(w < base+2) return { txt:"30 min werk / 30 min rust · drink elke 15 min", lvl:2 };
-    if(w < base+3) return { txt:"15 min werk / 45 min rust · drink elke 15 min", lvl:3 };
-    return { txt:"Staken, alleen onmisbaar werk · drink elke 10 tot 15 min", lvl:4 };
+    if(w < base)   return { txt:"Normaal werktempo · drink elke 15 tot 20 min", lvl:0 };
+    if(w < base+1) return { txt:"45 min werk / 15 min rust · drink elke 15 tot 20 min", lvl:1 };
+    if(w < base+2) return { txt:"30 min werk / 30 min rust · drink elke 15 tot 20 min", lvl:2 };
+    if(w < base+3) return { txt:"15 min werk / 45 min rust · drink elke 15 tot 20 min", lvl:3 };
+    return { txt:"Stoppen heeft de voorkeur; alleen werk dat door moet · drink elke 15 tot 20 min", lvl:4 };
   }
   var LVL_COLORS = ["var(--ok)","var(--green)","var(--yellow)","var(--orange)","var(--red)"];
   var LVL_DARK = [false,false,true,true,false];
@@ -1218,7 +1227,20 @@
   // ---- init ----
   renderStatus();
   renderPresets();
+  function heavyKey(){ var d=new Date(); return "ewc-heavy-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  function setHeavy(v, store){
+    state.heavy = !!v; $("heavySwitch").checked = state.heavy; $("heavyAsk").style.display = "none";
+    if(store){ try{ localStorage.setItem(heavyKey(), state.heavy ? "1" : "0"); }catch(err){} }
+    $("heavyHint").textContent = state.heavy ? "Staat aan: de app rekent met zwaar werk. De hittefasen tellen zwaarder en slaan eerder om naar geel, oranje en rood." : "Staat uit: de app rekent met licht tot matig werk. Zet de schakelaar aan bij zwaar werk.";
+    renderStatus(); if(state.fc) renderForecast(state.fc);
+  }
+  (function(){ var v=null; try{ v=localStorage.getItem(heavyKey()); }catch(err){}
+    if(v===null){ $("heavyAsk").style.display = ""; } else { setHeavy(v==="1", false); } })();
+  $("heavyYes").addEventListener("click", function(){ setHeavy(true, true); });
+  $("heavyNo").addEventListener("click", function(){ setHeavy(false, true); });
   $("heavySwitch").addEventListener("change", function(e){
+    try{ localStorage.setItem(heavyKey(), e.target.checked ? "1" : "0"); }catch(err){}
+    $("heavyAsk").style.display = "none";
     state.heavy = e.target.checked;
     $("heavyHint").textContent = state.heavy ? "Staat aan: de app rekent met zwaar werk. De hittefasen tellen zwaarder en slaan eerder om naar geel, oranje en rood." : "Staat uit: de app rekent met licht tot matig werk. Zet de schakelaar aan bij zwaar werk.";
     renderStatus(); if(state.fc) renderForecast(state.fc);
